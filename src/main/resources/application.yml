@@ -3,10 +3,28 @@ server:
 
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/lottery_stats?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://localhost:3306/lottery_stats?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
     username: root
-    password: your_password
+    password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
+    # HikariCP 连接池配置 (大厂最佳实践)
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      # 最小空闲连接数：保持少量连接以应对突发流量
+      minimum-idle: 5
+      # 最大连接数：根据业务并发量和数据库承载能力设置 (推荐公式: cpu_core_count * 2 + effective_spindle_count)
+      maximum-pool-size: 20
+      # 空闲连接存活时间：默认10分钟(600000ms)，建议设置
+      idle-timeout: 300000
+      # 连接最大生命周期：必须小于数据库wait_timeout (MySQL默认8小时)，建议30分钟，防止网络设施切断连接
+      max-lifetime: 1800000
+      # 连接超时时间：默认30秒，获取连接等待时间
+      connection-timeout: 30000
+      # 心跳检测：防止防火墙杀掉空闲连接 (建议小于防火墙超时时间)
+      keepalive-time: 60000
+      # 连接测试查询 (MySQL Connector/J 8+ 支持 isValid，此项可选但推荐作为兜底)
+      connection-test-query: SELECT 1
+      pool-name: LotteryHikariCP
   jpa:
     hibernate:
       ddl-auto: update # Changed to update for dev convenience, proposal said validate for prod
