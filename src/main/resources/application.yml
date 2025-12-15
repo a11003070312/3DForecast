@@ -1,0 +1,33 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/lottery_stats?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: your_password
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update # Changed to update for dev convenience, proposal said validate for prod
+    show-sql: false
+    properties:
+      hibernate.format_sql: true
+
+  thymeleaf:
+    cache: false   # 开发阶段关闭缓存
+
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+# 自定义统计阈值配置
+stats:
+  threshold:
+    high-ratio: 1.5      # 高概率阈值（平均概率的倍数）
+    mid-ratio: 1.0
+    low-ratio: 0.5
+    top-k: 30            # 默认Top-K数量
+    laplace-alpha: 0.1   # Laplace平滑参数
+    chi2-significance: 0.05  # 显著性水平
